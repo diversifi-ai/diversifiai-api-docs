@@ -9,6 +9,7 @@ SLUG="${SLUG:-prod}"
 SPEC_URL="${SPEC_URL:-https://docs.diversifi.ai/openapi.json}"
 S3_BUCKET="${S3_BUCKET:-docs-api-diversifi-ai}"
 CLOUDFRONT_DISTRIBUTION_ID="${CLOUDFRONT_DISTRIBUTION_ID:-}"
+SITE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../site" && pwd)"
 CLI="npx -y @scalar/cli@2.1.0"
 SCALAR_VERSION="1.72.1"
 
@@ -57,11 +58,16 @@ cat > "${BUILD_DIR}/index.html" <<HTML
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>API Reference</title>
+  <title>DiversiFi API Reference</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Read-only REST API for DiversiFi warehouse data: orders, inventory, products, returns, warehouses and billing entries." />
 </head>
 <body>
   <div id="app"></div>
+  <noscript>
+    <h1>DiversiFi API Reference</h1>
+    <p>Read-only REST API for DiversiFi warehouse data. See the <a href="/llms.txt">API guide</a> or the <a href="/openapi.json">OpenAPI specification</a>.</p>
+  </noscript>
   <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@${SCALAR_VERSION}"></script>
   <script>
     Scalar.createApiReference('#app', {
@@ -75,10 +81,13 @@ HTML
 
 echo "Uploading static site to s3://${S3_BUCKET}/ ..."
 aws s3 cp "${BUILD_DIR}/index.html" "s3://${S3_BUCKET}/index.html" --content-type text/html --cache-control "no-store"
+for file in llms.txt robots.txt; do
+  aws s3 cp "${SITE_DIR}/${file}" "s3://${S3_BUCKET}/${file}" --content-type "text/plain; charset=utf-8" --cache-control "public, max-age=3600"
+done
 
 if [[ -n "$CLOUDFRONT_DISTRIBUTION_ID" ]]; then
   echo "Creating CloudFront invalidation on ${CLOUDFRONT_DISTRIBUTION_ID} ..."
-  aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths '/index.html' '/openapi.json' >/dev/null
+  aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths '/' '/index.html' '/openapi.json' '/llms.txt' '/robots.txt' >/dev/null
 fi
 
 echo "Done."

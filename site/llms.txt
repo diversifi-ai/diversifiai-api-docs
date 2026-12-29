@@ -1,0 +1,24 @@
+# DiversiFi API
+
+> Read-only REST API for the warehouse (WMS) data in a DiversiFi account: orders, inventory, products, returns, warehouses and billing entries. DiversiFi is AI billing, bidding and carrier routing software for third-party logistics providers (3PLs) and parcel carriers.
+
+- Base URL: `https://platform.diversifi.ai/api_v1`
+- Authentication: send an API key in the `X-API-Key` header. Customers create keys in the DiversiFi app under Account, API Keys.
+- Methods: every endpoint is a `GET`. Most resources offer list, detail, bulk and CSV export endpoints.
+- Resources, all under `/wms/`: `orders`, `order-packs`, `order-channels`, `products`, `inventory`, `inventory-ledger`, `returns`, `inbound-shipments`, `inbound-shipment-suppliers`, `billing`, `shipping-methods`, `warehouses`, `warehouse-locations`, `warehouse-customers`.
+- Health check: `GET /wms/health`
+
+## Reference
+
+- [OpenAPI specification](https://docs.diversifi.ai/openapi.json): Every endpoint, parameter and response schema. Use this to generate a client.
+- [Interactive reference](https://docs.diversifi.ai/): The same specification for people. Requires JavaScript.
+
+## AI agents
+
+- MCP server: `https://platform.diversifi.ai/api_v1/agent/mcp`. Lets Claude, ChatGPT and other MCP clients work with bills, bids, data exports, integrations and the client portal. The user signs in with OAuth 2.0; API keys are not used.
+- [OAuth resource metadata](https://platform.diversifi.ai/.well-known/oauth-protected-resource): Discovery document for MCP clients.
+
+## DiversiFi
+
+- [Product overview for AI](https://platform.diversifi.ai/llms.txt): Products, capabilities, pricing and company links.
+- [Website](https://www.diversifi.ai/)
